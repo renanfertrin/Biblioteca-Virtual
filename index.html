@@ -399,7 +399,7 @@ function renderCards(list){
         <span class="pill ${statusClass(b.status)}">${escapeHtml(b.status)}</span>
         <h3>${titleHtml}</h3>
         ${buyHint}
-        <div class="meta"><b>Autor:</b> ${escapeHtml(b.autor)||'-'}<br><b>Série:</b> ${escapeHtml(b.serie)||'-'}${b.volume?`<br><b>Volume:</b> ${escapeHtml(b.volume)}`:'' }<br><b>Editora:</b> ${escapeHtml(b.editora)||'-'}</div>
+        <div class="meta"><b>Autor:</b> ${escapeHtml(b.autor)||'-'}<br><b>Tipo de capa:</b> ${escapeHtml(b.tipoCapa)||'Não informado'}<br><b>Série:</b> ${escapeHtml(b.serie)||'-'}${b.volume?`<br><b>Volume:</b> ${escapeHtml(b.volume)}`:'' }<br><b>Editora:</b> ${escapeHtml(b.editora)||'-'}</div>
         ${b.observacoes?`<div class="meta"><b>Obs.:</b> ${escapeHtml(b.observacoes)}</div>`:''}
         <div class="card-actions">
           ${buyButton(b)}
@@ -415,9 +415,9 @@ function renderCards(list){
 function renderTable(list){
   $('tableWrap').classList.toggle('hidden',!tableMode);
   if(!tableMode) return;
-  $('tableWrap').innerHTML=`<table><thead><tr><th>Livro</th><th>Autor</th><th>Série</th><th>Volume</th><th>Editora</th><th>Status</th><th>Compra</th><th>Ações</th></tr></thead><tbody>
+  $('tableWrap').innerHTML=`<table><thead><tr><th>Livro</th><th>Autor</th><th>Série</th><th>Volume</th><th>Editora</th><th>Tipo de capa</th><th>Status</th><th>Compra</th><th>Ações</th></tr></thead><tbody>
     ${list.map(b=>`<tr>
-      <td>${canBuy(b)?`<a class="book-link" href="${escapeAttr(b.compraUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(b.nome)}</a>`:escapeHtml(b.nome)}</td><td>${escapeHtml(b.autor)}</td><td>${escapeHtml(b.serie)}</td><td>${b.volume?escapeHtml(b.volume):'-'}</td><td>${escapeHtml(b.editora)}</td><td>${escapeHtml(b.status)}</td><td>${buyButton(b)||'-'}</td>
+      <td>${canBuy(b)?`<a class="book-link" href="${escapeAttr(b.compraUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(b.nome)}</a>`:escapeHtml(b.nome)}</td><td>${escapeHtml(b.autor)}</td><td>${escapeHtml(b.serie)}</td><td>${b.volume?escapeHtml(b.volume):'-'}</td><td>${escapeHtml(b.editora)}</td><td>${escapeHtml(b.tipoCapa)||'Não informado'}</td><td>${escapeHtml(b.status)}</td><td>${buyButton(b)||'-'}</td>
       <td><button class="btn secondary small" onclick="openForm('${qid(b._docId)}')">Editar</button> <button class="btn ghost small" onclick="refreshCover('${qid(b._docId)}')">Capa</button> <button class="btn danger small" onclick="removeBook('${qid(b._docId)}')">Excluir</button></td>
     </tr>`).join('')}</tbody>
   </table>`;
