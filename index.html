@@ -36,7 +36,8 @@
     .stats{display:grid;grid-template-columns:repeat(4,minmax(140px,1fr));gap:14px;margin:8px 0 20px}
     .stat{background:rgba(255,255,255,.82);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);backdrop-filter:blur(10px)}
     .stat span{display:block;color:var(--muted);font-size:13px;font-weight:700}.stat strong{font-size:30px;color:#4c1d95}
-    .toolbar{background:rgba(255,255,255,.88);border:1px solid var(--line);border-radius:var(--radius);padding:16px;display:grid;grid-template-columns:2fr repeat(5,1fr);gap:10px;box-shadow:var(--shadow);position:sticky;top:10px;z-index:5;backdrop-filter:blur(10px)}
+    .toolbar{background:rgba(255,255,255,.88);border:1px solid var(--line);border-radius:var(--radius);padding:16px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;box-shadow:var(--shadow);position:sticky;top:10px;z-index:5;backdrop-filter:blur(10px)}
+    .toolbar input{grid-column:span 2}
     input,select,textarea{width:100%;border:1px solid var(--line);border-radius:14px;padding:12px 13px;font:inherit;background:white;color:var(--ink);outline:none}
     input:focus,select:focus,textarea:focus{border-color:var(--brand3);box-shadow:0 0 0 4px rgba(168,85,247,.13)}
     .viewbar{display:flex;justify-content:space-between;align-items:center;margin:18px 0 10px;color:var(--muted);gap:16px;flex-wrap:wrap}
@@ -111,6 +112,9 @@
     <select id="autorFilter" onchange="render()"><option value="">Todos os autores</option></select>
     <select id="serieFilter" onchange="render()"><option value="">Todas as séries</option></select>
     <select id="recentFilter" onchange="render()"><option value="">Todos os períodos</option><option value="7">Adicionados nos últimos 7 dias</option><option value="30">Adicionados nos últimos 30 dias</option><option value="90">Adicionados nos últimos 90 dias</option></select>
+    <select id="tipoCapaFilter" onchange="render()"><option value="">Todos os tipos de capa</option><option value="Capa comum">Capa comum</option><option value="Capa dura">Capa dura</option></select>
+    <select id="edicaoEspecialFilter" onchange="render()"><option value="">Edição especial: todas</option><option value="true">Edição especial: sim</option><option value="false">Edição especial: não</option></select>
+    <select id="pinturaTrilateralFilter" onchange="render()"><option value="">Pintura trilateral: todas</option><option value="true">Pintura trilateral: sim</option><option value="false">Pintura trilateral: não</option></select>
     <select id="sort" onchange="render()"><option value="nome">Ordenar por livro</option><option value="autor">Ordenar por autor</option><option value="serie">Ordenar por série</option><option value="volume">Ordenar por volume</option><option value="status">Ordenar por status</option></select>
   </section>
   <div class="viewbar"><span id="countText"></span><span class="sync" id="syncText">Conectando...</span></div>
@@ -263,10 +267,16 @@ function fillDatalists(){
 function fillFilters(){
   const autorAtual = $('autorFilter').value;
   const serieAtual = $('serieFilter').value;
+  const tipoCapaAtual = $('tipoCapaFilter').value;
+  const edicaoEspecialAtual = $('edicaoEspecialFilter').value;
+  const pinturaTrilateralAtual = $('pinturaTrilateralFilter').value;
   $('autorFilter').innerHTML = '<option value="">Todos os autores</option>' + unique('autor').map(v=>`<option>${escapeHtml(v)}</option>`).join('');
   $('serieFilter').innerHTML = '<option value="">Todas as séries</option>' + unique('serie').map(v=>`<option>${escapeHtml(v)}</option>`).join('');
   $('autorFilter').value = autorAtual;
   $('serieFilter').value = serieAtual;
+  $('tipoCapaFilter').value = tipoCapaAtual;
+  $('edicaoEspecialFilter').value = edicaoEspecialAtual;
+  $('pinturaTrilateralFilter').value = pinturaTrilateralAtual;
 }
 
 function cleanAuthorForCompare(str){
@@ -318,6 +328,9 @@ function filtered(){
   const au = $('autorFilter').value;
   const se = $('serieFilter').value;
   const recent = $('recentFilter') ? $('recentFilter').value : '';
+  const tipoCapa = $('tipoCapaFilter').value;
+  const edicaoEspecial = $('edicaoEspecialFilter').value;
+  const pinturaTrilateral = $('pinturaTrilateralFilter').value;
   const sort = $('sort').value;
 
   let list = books.filter(b=>{
@@ -329,7 +342,10 @@ function filtered(){
       limit.setDate(limit.getDate() - Number(recent));
       okRecent = !!dt && dt >= limit;
     }
-    return (!q || hay.includes(q)) && (!st || b.status===st) && (!au || b.autor===au) && (!se || b.serie===se) && okRecent;
+    const okTipoCapa = !tipoCapa || b.tipoCapa===tipoCapa;
+    const okEdicaoEspecial = edicaoEspecial==="" || Boolean(b.edicaoEspecial)===(edicaoEspecial==="true");
+    const okPinturaTrilateral = pinturaTrilateral==="" || Boolean(b.pinturaTrilateral)===(pinturaTrilateral==="true");
+    return (!q || hay.includes(q)) && (!st || b.status===st) && (!au || b.autor===au) && (!se || b.serie===se) && okRecent && okTipoCapa && okEdicaoEspecial && okPinturaTrilateral;
   });
 
   if(se || sort === 'serie' || sort === 'volume'){
