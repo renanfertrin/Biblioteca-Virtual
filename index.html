@@ -365,7 +365,7 @@ function render(){
 }
 
 function statusClass(s){ return (s||'').replaceAll(' ','-'); }
-function qid(id){ return String(id).replace(/\\/g, '\\\\').replace(/'/g, "\\'"); }
+function qid(id){ return String(id).replace(/\/g, '\\\\').replace(/'/g, "\\'"); }
 function canBuy(b){ return b && b.compraUrl && b.status !== 'Tenho'; }
 function buyButton(b){
   if(!canBuy(b)) return '';
@@ -610,8 +610,8 @@ async function refreshCover(docId){
 function getAmazonAsin(value){
   try{
     const url = new URL(value);
-    if(!/(^|\\.)amazon\\.com\\.br$/i.test(url.hostname)) return '';
-    const match = url.pathname.match(/\\/(?:dp|gp\\/product)\\/([A-Z0-9]{10})(?:[/?]|$)/i);
+    if(!/(^|\.)amazon\.com\.br$/i.test(url.hostname)) return '';
+    const match = url.pathname.match(/\/(?:dp|gp\/product)\/([A-Z0-9]{10})(?:[/?]|$)/i);
     return match ? match[1].toUpperCase() : '';
   }catch{return '';}
 }
